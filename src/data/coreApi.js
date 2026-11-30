@@ -1,10 +1,14 @@
 import { fetchWithSignatureHeaders } from "../shared/utils/apiFetch";
 import { CORE_APP_ORIGIN } from "../shared/constants/paymentEngine";
 
-export const coreHeaders = apiKey => ({
-  Authorization: `Token ${apiKey}`,
-  "X-App-Origin": CORE_APP_ORIGIN,
-});
+// The payments API takes a v2 public key (`pk_`) as a Bearer credential and a monolith API key as
+// a Token. Every call to it builds its credential here; the legacy routes keep `Token`.
+const V2_PUBLIC_KEY_PREFIX = "pk_";
+
+export const coreHeaders = apiKey => {
+  const scheme = String(apiKey).startsWith(V2_PUBLIC_KEY_PREFIX) ? "Bearer" : "Token";
+  return { Authorization: `${scheme} ${apiKey}`, "X-App-Origin": CORE_APP_ORIGIN };
+};
 
 async function parseJson(response) {
   try {
