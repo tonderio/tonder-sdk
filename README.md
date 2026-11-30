@@ -13,6 +13,7 @@ Card data is collected through **Skyflow secure iframes** — raw card values ne
    - [4.2 LiteInlineCheckout options](#42-liteinlinecheckout-options)
    - [4.3 Secure token](#43-secure-token)
    - [4.4 Form events](#44-form-events-icardvents)
+   - [4.5 Which API key to use](#45-which-api-key-to-use)
 5. [Initialization Sequence](#5-initialization-sequence)
 6. [Collecting Card Data — `mountCardFields`](#6-collecting-card-data--mountcardfields-liteinlinecheckout)
    - [6.1 New-card form (all 5 fields)](#61-new-card-form-all-5-fields)
@@ -175,7 +176,7 @@ const checkout = new InlineCheckout(options);
 
 | Property | Type | Required | Default | Description |
 |----------|------|----------|---------|-------------|
-| `apiKey` | `string` | **Required** | — | Public API key from the Tonder Dashboard |
+| `apiKey` | `string` | **Required** | — | Public API key from the Tonder Dashboard: the v1 key, or the v2 public key (`pk_…`) — see [Section 4.5](#45-which-api-key-to-use) |
 | `returnUrl` | `string` | **Required for 3DS** | — | URL the browser returns to after a 3DS redirect |
 | `mode` | `'stage' \| 'production'` | Optional | `'stage'` | Target environment |
 | `styles` | `ICardStyles` | Optional | `undefined` | Card field styles — see [Section 12.1](#121-inlinecheckout-styles) |
@@ -209,7 +210,7 @@ const liteCheckout = new LiteInlineCheckout(options);
 
 | Property | Type | Required | Default | Description |
 |----------|------|----------|---------|-------------|
-| `apiKey` | `string` | **Required** | — | Public API key from the Tonder Dashboard |
+| `apiKey` | `string` | **Required** | — | Public API key from the Tonder Dashboard: the v1 key, or the v2 public key (`pk_…`) — see [Section 4.5](#45-which-api-key-to-use) |
 | `returnUrl` | `string` | **Required for 3DS** | — | URL the browser returns to after a 3DS redirect |
 | `mode` | `'stage' \| 'production'` | Optional | `'stage'` | Target environment |
 | `customization` | `ILiteCustomization` | Optional | `undefined` | Styles, labels, and placeholders — see [Section 12.2](#122-liteinlinecheckout-styles) |
@@ -290,6 +291,17 @@ new LiteInlineCheckout({ ..., events });
 > **PCI note:** In `production`, `card_number` returns a **partially masked** value (first 8 digits for non-AMEX, first 6 for AMEX, rest masked). All other fields — including `cvv` — return `value: ''`. In `stage`/`development`, all fields return the actual value. Use `isValid` and `isEmpty` for UI state logic — never depend on `value` for business logic in production.
 
 ---
+
+### 4.5 Which API key to use
+
+`apiKey` takes either of two public keys; the SDK picks the credential for you:
+
+| Key | Sent to the Tonder payments API (`/transactions/v1`, businesses enabled for it) | Sent to the legacy routes |
+|-----|------------------------------------|---------------------------|
+| v1 API key | `Authorization: Token <key>` | `Authorization: Token <key>` |
+| v2 public key (prefix `pk_`) | `Authorization: Bearer <key>` | `Authorization: Token <key>` |
+
+Use the v2 public key only when your business is enabled for the payments API. Saved-card routes keep using the secure token (`Authorization: Bearer <secure token>` and `User-Token`) whatever the key.
 
 ## 5. Initialization Sequence
 
