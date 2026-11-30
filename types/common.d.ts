@@ -3,6 +3,7 @@ import { IProcessPaymentRequest } from "./checkout";
 
 export interface IInlineCheckoutBaseOptions {
   mode?: "production" | "sandbox" | "stage" | "development";
+  /** Tonder public key: the v1 API key, or the v2 public key (`pk_`) for a business enabled for the payments API. */
   apiKey: string;
   returnUrl: string;
   callBack?: (response: any) => void;
